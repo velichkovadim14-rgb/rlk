@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turbo Circuit — 3D Karting</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- Loading -->
+<div id="loading" class="overlay">
+  <div class="load-box">
+    <div class="logo small">TURBO<span>CIRCUIT</span></div>
+    <div class="load-text" id="load-text">Loading…</div>
+    <div class="load-bar"><i></i></div>
+  </div>
+</div>
+
+<!-- Click to start (needed for audio) -->
+<div id="screen-splash" class="screen">
+  <div class="logo big">TURBO<span>CIRCUIT</span></div>
+  <div class="tagline">3D KART RACING</div>
+  <button class="btn primary pulse" id="btn-start">PRESS TO START</button>
+</div>
+
+<!-- Main menu -->
+<div id="screen-main" class="screen hidden">
+  <div class="menu-left">
+    <div class="logo">TURBO<span>CIRCUIT</span></div>
+    <div class="menu-buttons">
+      <button class="btn primary" data-go="modes">▶&nbsp; PLAY</button>
+      <button class="btn" data-go="garage">GARAGE</button>
+      <button class="btn" data-go="records">RECORDS</button>
+      <button class="btn" data-go="settings">SETTINGS</button>
+      <button class="btn" data-go="help">HOW TO PLAY</button>
+    </div>
+    <div class="version">v1.0 · Use keyboard or gamepad</div>
+  </div>
+</div>
+
+<!-- Mode select -->
+<div id="screen-modes" class="screen hidden">
+  <div class="panel wide">
+    <h1>SELECT GAME MODE</h1>
+    <div class="cards" id="mode-cards"></div>
+    <div class="row-buttons"><button class="btn back" data-back>◀ BACK</button></div>
+  </div>
+</div>
+
+<!-- Kart select -->
+<div id="screen-karts" class="screen hidden">
+  <div class="kart-layout">
+    <div class="panel kart-info">
+      <h1 id="kart-title">CHOOSE YOUR KART</h1>
+      <div class="kart-name" id="kart-name"></div>
+      <div class="kart-driver" id="kart-driver"></div>
+      <div class="stats" id="kart-stats"></div>
+      <div class="row-buttons">
+        <button class="btn back" data-back>◀ BACK</button>
+        <button class="btn primary" id="btn-kart-ok">SELECT ▶</button>
+      </div>
+    </div>
+    <div class="kart-grid" id="kart-grid"></div>
+  </div>
+  <div class="kart-arrows"><button class="btn round" id="kart-prev">◀</button><button class="btn round" id="kart-next">▶</button></div>
+</div>
+
+<!-- Track / cup select -->
+<div id="screen-tracks" class="screen hidden">
+  <div class="panel wide">
+    <h1 id="tracks-title">SELECT TRACK</h1>
+    <div class="cards tracks" id="track-cards"></div>
+    <div class="track-opts" id="track-opts"></div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div id="screen-settings" class="screen hidden">
+  <div class="panel wide settings">
+    <h1>SETTINGS</h1>
+    <div class="tabs" id="settings-tabs"></div>
+    <div class="settings-body" id="settings-body"></div>
+    <div class="row-buttons">
+      <button class="btn back" data-back>◀ BACK</button>
+      <button class="btn" id="btn-reset-settings">RESET DEFAULTS</button>
+    </div>
+  </div>
+</div>
+
+<!-- Help -->
+<div id="screen-help" class="screen hidden">
+  <div class="panel wide">
+    <h1>HOW TO PLAY</h1>
+    <div class="help-grid">
+      <div>
+        <h3>Controls</h3>
+        <table class="keys">
+          <tr><td><kbd>W</kbd> / <kbd>↑</kbd></td><td>Accelerate</td></tr>
+          <tr><td><kbd>S</kbd> / <kbd>↓</kbd></td><td>Brake / Reverse</td></tr>
+          <tr><td><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></td><td>Steer</td></tr>
+          <tr><td><kbd>Space</kbd> / <kbd>Shift</kbd></td><td>Drift (hold while turning)</td></tr>
+          <tr><td><kbd>B</kbd></td><td>Look behind</td></tr>
+          <tr><td><kbd>C</kbd></td><td>Change camera</td></tr>
+          <tr><td><kbd>Esc</kbd> / <kbd>P</kbd></td><td>Pause</td></tr>
+        </table>
+        <h3>Gamepad</h3>
+        <p>RT accelerate · LT brake · Left stick steer · RB/LB/B drift · Y look back · Start pause · Back camera</p>
+      </div>
+      <div>
+        <h3>Tips</h3>
+        <ul>
+          <li><b>Drift boost:</b> hold drift while turning. Sparks turn <span style="color:#3aa0ff">blue</span>, then <span style="color:#ff8a1a">orange</span>, then <span style="color:#d04aff">purple</span>. Let go for a speed boost — the longer the drift, the bigger the boost.</li>
+          <li><b>Rocket start:</b> press accelerate just as the last light comes on (shortly before GO). Too early and you will stall!</li>
+          <li><b>Boost pads:</b> drive over the orange arrows for a burst of speed.</li>
+          <li><b>Stay on the road:</b> grass, sand and snow slow you down a lot.</li>
+          <li>Karts have different <b>speed, acceleration, handling and weight</b>. Heavy karts push light karts around.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row-buttons"><button class="btn back" data-back>◀ BACK</button></div>
+  </div>
+</div>
+
+<!-- Records -->
+<div id="screen-records" class="screen hidden">
+  <div class="panel wide">
+    <h1>RECORDS</h1>
+    <table class="results" id="records-table"></table>
+    <div class="row-buttons">
+      <button class="btn back" data-back>◀ BACK</button>
+      <button class="btn" id="btn-clear-records">CLEAR RECORDS</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="screen-pause" class="screen hidden dim">
+  <div class="panel narrow">
+    <h1>PAUSED</h1>
+    <div class="menu-buttons">
+      <button class="btn primary" id="btn-resume">RESUME</button>
+      <button class="btn" id="btn-restart">RESTART</button>
+      <button class="btn" id="btn-pause-settings">SETTINGS</button>
+      <button class="btn" id="btn-quit">QUIT TO MENU</button>
+    </div>
+  </div>
+</div>
+
+<!-- Results -->
+<div id="screen-results" class="screen hidden dim">
+  <div class="panel wide">
+    <h1 id="results-title">RESULTS</h1>
+    <div id="results-sub" class="sub"></div>
+    <table class="results" id="results-table"></table>
+    <div class="row-buttons" id="results-buttons"></div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-tl">
+    <div class="hud-posbox"><div id="hud-pos">1</div></div>
+    <div id="hud-standings"></div>
+  </div>
+  <div class="hud-tr">
+    <div id="hud-lap">LAP 1/3</div>
+    <div id="hud-time">0:00.000</div>
+    <div id="hud-lapcur">LAP --</div>
+    <div id="hud-lapbest">BEST --</div>
+    <div id="hud-fps"></div>
+  </div>
+  <div id="hud-mode"></div>
+  <div id="hud-msg"></div>
+  <div id="hud-wrong" style="display:none">⚠ WRONG WAY ⚠</div>
+  <div class="hud-br">
+    <div id="hud-drift"><i></i></div>
+    <div class="speedo">
+      <div id="hud-speedbar"></div>
+      <div id="hud-speed">0</div>
+      <div id="hud-speed-unit">KM/H</div>
+    </div>
+  </div>
+  <canvas id="hud-minimap" width="220" height="220"></canvas>
+  <div id="touch" class="hidden">
+    <div class="tb" id="touch-left" data-k="left">◀</div>
+    <div class="tb" id="touch-right" data-k="right">▶</div>
+    <div class="tb" id="touch-gas" data-k="gas">GAS</div>
+    <div class="tb" id="touch-brake" data-k="brake">BRAKE</div>
+    <div class="tb" id="touch-drift" data-k="drift">DRIFT</div>
+    <div class="tb" id="touch-pause" data-k="pause">❚❚</div>
+  </div>
+</div>
+
+<script>/*JS*/</script>
+</body>
+</html>
